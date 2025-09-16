@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Administração</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .header {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h1 {
+            margin: 0;
+            color: #333;
+        }
+        .header-actions {
+            display: flex;
+            gap: 15px;
+        }
+        .btn-primary {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-primary:hover {
+            background-color: #0056b3;
+        }
+        .container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .item {
+            border: 1px solid #ddd;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        .item-content {
+            flex-grow: 1;
+        }
+        .item-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+        .info-field {
+            margin-bottom: 8px;
+        }
+        .field-label {
+            font-weight: bold;
+            color: #555;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 3px;
+        }
+        .field-value {
+            font-size: 14px;
+            color: #333;
+            word-break: break-word;
+        }
+        .item-date {
+            color: #666;
+            font-size: 12px;
+            font-style: italic;
+        }
+        .delete-section {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+        }
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-danger:hover {
+            background-color: #c82333;
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+        .empty {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        .message {
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            display: none;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* Estilos para separadores */
+        .separador {
+            margin-bottom: 30px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .separador-header {
+            background-color: #f8f9fa;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .separador-titulo {
+            margin: 0;
+            color: #333;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .separador-acoes {
+            display: flex;
+            gap: 10px;
+        }
+
+        .separador-conteudo {
+            padding: 20px;
+        }
+
+        .empty-section {
+            text-align: center;
+            color: #6c757d;
+            font-style: italic;
+            padding: 20px;
+        }
+
+        /* Estilos para botões de ação em lote */
+        .btn-export-all, .btn-delete-all {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.2s ease;
+        }
+
+        .btn-export-all {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .btn-export-all:hover:not(:disabled) {
+            background-color: #218838;
+        }
+
+        .btn-delete-all {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .btn-delete-all:hover:not(:disabled) {
+            background-color: #c82333;
+        }
+
+        .btn-export-all:disabled, .btn-delete-all:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        /* Estilos específicos para itens de teste */
+        .teste-item {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+        }
+
+        .teste-item .item-content {
+            background-color: #fff3cd;
+        }
+
+        /* Estilos específicos para itens reais */
+        .real-item {
+            background-color: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+        }
+
+        .real-item .item-content {
+            background-color: #d1ecf1;
+        }
+
+        /* Estilos para os filtros */
+        .filtros-container {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+
+        .filtros-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .filtros-label {
+            font-weight: bold;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .filtros-botoes {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-filtro {
+            padding: 8px 16px;
+            border: 2px solid #007bff;
+            background-color: white;
+            color: #007bff;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .btn-filtro:hover {
+            background-color: #f8f9fa;
+        }
+
+        .btn-filtro-ativo {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .btn-filtro-ativo:hover {
+            background-color: #0056b3;
+        }
+
+        /* Estilos para a barra de pesquisa */
+        .pesquisa-container {
+            margin-bottom: 20px;
+        }
+
+        #barra-pesquisa {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        /* Estados dos separadores quando filtrados */
+        .separador.hidden {
+            display: none;
+        }
+
+        .separador.visible {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Painel de Administração</h1>
+        <div class="header-actions">
+            <a href="/" class="btn-primary">Voltar à Página Principal</a>
+            <a href="/logout" class="btn-danger">Terminar Sessão</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>Registos Armazenados</h2>
+
+        <!-- Filtros de visualização -->
+        <div class="filtros-container">
+            <div class="filtros-header">
+                <span class="filtros-label">Mostrar:</span>
+                <div class="filtros-botoes">
+                    <button id="filtro-todos" class="btn-filtro btn-filtro-ativo" onclick="aplicarFiltro('todos')">
+                        Todos
+                    </button>
+                    <button id="filtro-reais" class="btn-filtro" onclick="aplicarFiltro('reais')">
+                        Apenas Reais
+                    </button>
+                    <button id="filtro-testes" class="btn-filtro" onclick="aplicarFiltro('testes')">
+                        Apenas Testes
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controles de ordenação -->
+        <div class="filtros-container">
+            <div class="filtros-header">
+                <span class="filtros-label">Ordenar por:</span>
+                <div class="filtros-botoes">
+                    <button id="ordenar-data-registo" class="btn-filtro btn-filtro-ativo" onclick="aplicarOrdenacao('data_registo')">
+                        📅 Data de Registo
+                    </button>
+                    <button id="ordenar-nome" class="btn-filtro" onclick="aplicarOrdenacao('nome')">
+                        👤 Nome
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Barra de Pesquisa -->
+        <div class="pesquisa-container">
+            <input type="search" id="barra-pesquisa" placeholder="🔍 Pesquisar por nome, email, contacto, etc..." onkeyup="aplicarFiltrosEOrdenacao()">
+        </div>
+
+        <div id="message" class="message"></div>
+        <div id="loading" class="loading">Carregando dados...</div>
+        <div id="items-container"></div>
+    </div>
+
+    <script>
+        function mostrarMensagem(mensagem, tipo) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = mensagem;
+            messageDiv.className = `message ${tipo}`;
+            messageDiv.style.display = 'block';
+
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        let ordenacaoAtual = 'data_registo'; // Default: data de registo
+        let direcaoOrdenacao = {
+            data_registo: 'desc', // 'desc' (recentes) ou 'asc' (antigos)
+            nome: 'asc'           // 'asc' (A-Z) ou 'desc' (Z-A)
+        };
+        let todosOsDados = []; // Cache para todos os registos
+        let filtroVisibilidade = 'todos'; // 'todos', 'reais', 'testes'
+
+        function carregarDados() {
+            const loading = document.getElementById('loading');
+            const container = document.getElementById('items-container');
+
+            loading.style.display = 'block';
+            container.innerHTML = '';
+
+            fetch('http://localhost:5000/api/listar')
+                .then(response => response.json())
+                .then(data => {
+                    loading.style.display = 'none';
+
+                    if (data.success) {
+                        todosOsDados = data.dados; // Armazena os dados na cache
+                        aplicarFiltrosEOrdenacao(); // Renderiza os dados pela primeira vez
+                    } else {
+                        mostrarMensagem('Erro ao carregar dados: ' + data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    loading.style.display = 'none';
+                    console.error('Erro:', error);
+                    mostrarMensagem('Erro ao conectar com o servidor!', 'error');
+                });
+        }
+
+        function aplicarFiltrosEOrdenacao() {
+            const container = document.getElementById('items-container');
+            const termoPesquisa = document.getElementById('barra-pesquisa').value.toLowerCase();
+            container.innerHTML = '';
+
+            // 1. Filtrar por pesquisa
+            let dadosFiltrados = todosOsDados.filter(item => {
+                if (!termoPesquisa) return true; // Se a pesquisa está vazia, mostra tudo
+
+                // Pesquisa em vários campos
+                const nome = (item.nome || '').toLowerCase();
+                const email = (item.email || '').toLowerCase();
+                const contacto = (item.contacto || '').toLowerCase();
+                const profissao = (item.profissao || '').toLowerCase();
+                const servico = (item.servico_pretendido || '').toLowerCase();
+                const projeto = (item.projeto || '').toLowerCase();
+
+                return nome.includes(termoPesquisa) ||
+                       email.includes(termoPesquisa) ||
+                       contacto.includes(termoPesquisa) ||
+                       profissao.includes(termoPesquisa) ||
+                       servico.includes(termoPesquisa) ||
+                       projeto.includes(termoPesquisa);
+            });
+
+            // 2. Ordenar
+            let dadosOrdenados = ordenarDados(dadosFiltrados, ordenacaoAtual);
+
+            // 3. Renderizar
+            renderizarDados(dadosOrdenados);
+
+            // 4. Aplicar filtro de visibilidade (todos/reais/testes)
+            aplicarFiltroDeVisibilidade();
+        }
+
+        function renderizarDados(dados) {
+            const container = document.getElementById('items-container');
+
+            if (dados.length === 0) {
+                container.innerHTML = '<div class="empty">Nenhum registo encontrado.</div>';
+                return;
+            }
+
+            // Separar registos por tipo
+            const registosReais = dados.filter(item => item.is_test === 0);
+            const registosTeste = dados.filter(item => item.is_test === 1);
+
+            let html = '';
+
+            // HTML para Registos Reais
+            html += construirSecaoHTML('reais', 'Registos Reais', registosReais);
+
+            // HTML para Registos de Teste
+            html += construirSecaoHTML('testes', 'Registos de Teste', registosTeste);
+
+            container.innerHTML = html;
+        }
+
+        function construirSecaoHTML(tipo, titulo, registos) {
+            let classeItem = tipo === 'reais' ? 'real-item' : 'teste-item';
+            let html = `
+                <div id="separador-${tipo}" class="separador">
+                    <div class="separador-header">
+                        <h3 class="separador-titulo">${titulo} (${registos.length})</h3>
+                        <div class="separador-acoes">
+                            <button class="btn-export-all" onclick="exportarTodosCSV('${tipo}')" ${registos.length === 0 ? 'disabled' : ''}>
+                                📊 CSV Todos
+                            </button>
+                            <button class="btn-delete-all" onclick="apagarTodos('${tipo}')" ${registos.length === 0 ? 'disabled' : ''}>
+                                🗑️ Apagar Todos
+                            </button>
+                        </div>
+                    </div>
+                    <div class="separador-conteudo">
+            `;
+
+            if (registos.length === 0) {
+                html += `<div class="empty-section">Nenhum registo de ${tipo} encontrado.</div>`;
+            } else {
+                registos.forEach(item => {
+                    html += `
+                        <div class="item ${classeItem}">
+                            <div class="item-content">
+                                <div class="item-info">
+                                    <div class="info-field"><div class="field-label">Nome</div><div class="field-value">${item.nome}</div></div>
+                                    <div class="info-field"><div class="field-label">Email</div><div class="field-value">${item.email}</div></div>
+                                    <div class="info-field"><div class="field-label">Contacto</div><div class="field-value">${item.contacto}</div></div>
+                                    <div class="info-field"><div class="field-label">Data de Nascimento</div><div class="field-value">${item.data_nascimento}</div></div>
+                                    <div class="info-field"><div class="field-label">Profissão</div><div class="field-value">${item.profissao || 'Não informado'}</div></div>
+                                    <div class="info-field"><div class="field-label">Serviço Pretendido</div><div class="field-value">${item.servico_pretendido || 'Nenhum serviço selecionado'}</div></div>
+                                    <div class="info-field"><div class="field-label">Data de Registo</div><div class="field-value">${new Date(item.data_criacao).toLocaleString('pt-BR')}</div></div>
+                                </div>
+                                <div class="info-field">
+                                    <div class="field-label">Descrição do Projeto</div>
+                                    <div class="field-value" style="grid-column: 1 / -1; margin-top: 10px; padding: 10px; background-color: #f8f9fa; border-radius: 5px; border: 1px solid #e9ecef;">${item.projeto || 'Nenhuma descrição fornecida'}</div>
+                                </div>
+                            </div>
+                            <div class="delete-section">
+                                <button class="btn-export-all" onclick="exportarCSV(${item.id})">📊 CSV</button>
+                                <button class="btn-danger" onclick="apagarItem(${item.id})">Apagar</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            html += `</div></div>`;
+            return html;
+        }
+
+        function apagarItem(id) {
+            if (!confirm('Tem certeza que deseja apagar este item?')) {
+                return;
+            }
+
+            fetch(`http://localhost:5000/api/apagar/${id}`, {
+                method: 'DELETE'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    mostrarMensagem(data.message, 'success');
+                    carregarDados(); // Recarregar lista
+                } else {
+                    mostrarMensagem('Erro ao apagar: ' + data.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Erro:', error);
+                mostrarMensagem('Erro ao conectar com o servidor!', 'error');
+            });
+        }
+
+        function exportarCSV(id) {
+            // Criar link temporário para download
+            const link = document.createElement('a');
+            link.href = `http://localhost:5000/api/exportar-registro-csv/${id}`;
+            link.style.display = 'none';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            mostrarMensagem('CSV do registro exportado com sucesso!', 'success');
+        }
+
+        function exportarTodosCSV(tipo) {
+            const tipoTexto = tipo === 'reais' ? 'registos reais' : 'registos de teste';
+            if (!confirm(`Deseja exportar todos os ${tipoTexto} para um arquivo CSV?`)) return;
+
+            const link = document.createElement('a');
+            link.href = `http://localhost:5000/api/exportar-todos-csv?tipo=${tipo}`;
+            link.style.display = 'none';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            mostrarMensagem(`Todos os ${tipoTexto} foram exportados para CSV!`, 'success');
+        }
+
+        function apagarTodos(tipo) {
+            const tipoTexto = tipo === 'reais' ? 'registos reais' : 'registos de teste';
+            if (!confirm(`⚠️ ATENÇÃO: Esta ação não pode ser desfeita!\n\nDeseja realmente apagar TODOS os ${tipoTexto}?`)) return;
+            if (!confirm(`CONFIRMAÇÃO FINAL: Tem certeza absoluta que deseja apagar todos os ${tipoTexto}?`)) return;
+
+            fetch(`http://localhost:5000/api/apagar-todos?tipo=${tipo}`, { method: 'DELETE' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        mostrarMensagem(data.message, 'success');
+                        carregarDados();
+                    } else {
+                        mostrarMensagem('Erro ao apagar registos: ' + data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Erro:', error);
+                    mostrarMensagem('Erro ao conectar com o servidor!', 'error');
+                });
+        }
+
+        function aplicarFiltroDeVisibilidade() {
+            const separadorReais = document.getElementById('separador-reais');
+            const separadorTestes = document.getElementById('separador-testes');
+
+            if (!separadorReais || !separadorTestes) return;
+
+            if (filtroVisibilidade === 'todos') {
+                separadorReais.classList.remove('hidden');
+                separadorTestes.classList.remove('hidden');
+            } else if (filtroVisibilidade === 'reais') {
+                separadorReais.classList.remove('hidden');
+                separadorTestes.classList.add('hidden');
+            } else if (filtroVisibilidade === 'testes') {
+                separadorReais.classList.add('hidden');
+                separadorTestes.classList.remove('hidden');
+            }
+        }
+
+        function aplicarFiltro(filtro) {
+            // Atualiza o estado do filtro global
+            filtroVisibilidade = filtro;
+
+            // Atualiza a classe ativa dos botões
+            document.getElementById('filtro-todos').classList.toggle('btn-filtro-ativo', filtro === 'todos');
+            document.getElementById('filtro-reais').classList.toggle('btn-filtro-ativo', filtro === 'reais');
+            document.getElementById('filtro-testes').classList.toggle('btn-filtro-ativo', filtro === 'testes');
+            
+            // Aplica a visibilidade
+            aplicarFiltroDeVisibilidade();
+        }
+
+        function ordenarDados(dados, criterio) {
+            console.log(`A ordenar por: ${criterio}`); // Log de diagnóstico
+            const dadosOrdenados = [...dados];
+
+            dadosOrdenados.sort((a, b) => {
+                try {
+                    switch(criterio) {
+                        case 'data_registo': // Mantém a ordenação default do servidor
+                            const dataA_registo = a.data_criacao ? new Date(a.data_criacao).getTime() : 0;
+                            const dataB_registo = b.data_criacao ? new Date(b.data_criacao).getTime() : 0;
+                            return direcaoOrdenacao.data_registo === 'desc' 
+                                ? dataB_registo - dataA_registo 
+                                : dataA_registo - dataB_registo;
+
+                        case 'nome':
+                            const nomeA = a.nome || '';
+                            const nomeB = b.nome || '';
+                            // Usa a variável 'ordemNome' para decidir a direção
+                            return direcaoOrdenacao.nome === 'asc'
+                                ? nomeA.localeCompare(nomeB)
+                                : nomeB.localeCompare(nomeA); // Ordem inversa
+
+                        default:
+                            return 0;
+                    }
+                } catch (e) {
+                    console.error("Erro ao ordenar:", e);
+                    return 0;
+                }
+            });
+
+            return dadosOrdenados;
+        }
+
+        function aplicarOrdenacao(criterio) {
+            const dataRegistoButton = document.getElementById('ordenar-data-registo');
+            const nomeButton = document.getElementById('ordenar-nome');
+
+            if (criterio !== ordenacaoAtual) {
+                // Mudar para um novo critério de ordenação
+                ordenacaoAtual = criterio;
+                // Resetar as direções para o padrão ao trocar
+                direcaoOrdenacao.data_registo = 'desc';
+                direcaoOrdenacao.nome = 'asc';
+            } else {
+                // Alternar a direção do critério atual
+                if (criterio === 'data_registo') {
+                    direcaoOrdenacao.data_registo = direcaoOrdenacao.data_registo === 'desc' ? 'asc' : 'desc';
+                } else if (criterio === 'nome') {
+                    direcaoOrdenacao.nome = direcaoOrdenacao.nome === 'asc' ? 'desc' : 'asc';
+                }
+            }
+            
+            // Atualizar estilos dos botões
+            dataRegistoButton.classList.toggle('btn-filtro-ativo', ordenacaoAtual === 'data_registo');
+            nomeButton.classList.toggle('btn-filtro-ativo', ordenacaoAtual === 'nome');
+
+            // Atualizar textos dos botões
+            dataRegistoButton.innerHTML = `📅 Data de Registo ${ordenacaoAtual === 'data_registo' ? (direcaoOrdenacao.data_registo === 'desc' ? '(Recentes)' : '(Antigos)') : ''}`;
+            nomeButton.innerHTML = `👤 Nome ${ordenacaoAtual === 'nome' ? (direcaoOrdenacao.nome === 'asc' ? '(A-Z)' : '(Z-A)') : ''}`;
+
+            // Recarregar dados com nova ordenação
+            aplicarFiltrosEOrdenacao();
+        }
+
+        // Carregar dados quando a página carrega
+        document.addEventListener('DOMContentLoaded', function() {
+            carregarDados();
+            // Aplicar filtro inicial (todos)
+            aplicarFiltro('todos');
+            // Configurar o estado inicial dos botões de ordenação
+            document.getElementById('ordenar-data-registo').innerHTML = '📅 Data de Registo (Recentes)';
+            document.getElementById('ordenar-nome').innerHTML = '👤 Nome';
+        });
+
+        // Recarregar dados a cada 30 segundos (mantendo ordenação atual)
+        setInterval(() => {
+            carregarDados();
+        }, 30000);
+    </script>
+</body>
+</html>

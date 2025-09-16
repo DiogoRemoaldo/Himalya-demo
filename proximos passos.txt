@@ -1,0 +1,13 @@
+corrigir o nome registos
+
+corrige o timestamp  e nunca mudes a data do timestamp
+
+botao csv e apagar
+
+criar separador real e para teste
+
+autenticação
+
+heroku ou equivalente
+
+n8n+google

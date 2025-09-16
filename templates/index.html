@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Página com Caixa de Texto e Botão</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f0f0f0;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"] {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        textarea {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+            min-height: 120px;
+            resize: vertical;
+        }
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+        .optional {
+            color: #666;
+            font-weight: normal;
+        }
+        button {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover:not(:disabled) {
+            background-color: #0056b3;
+        }
+        button:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+        .message {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+            font-weight: bold;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .form-row {
+            display: flex;
+            gap: 20px;
+        }
+        .form-row .form-group {
+            flex: 1;
+        }
+        /* Estilos para campo de telefone */
+        .phone-input-container {
+            display: flex;
+            gap: 10px;
+        }
+        .phone-prefix-container {
+            position: relative;
+            flex: 0 0 120px;
+        }
+        .phone-prefix-input {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+            text-align: left;
+            font-weight: bold;
+        }
+        .phone-prefix-input:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+        .phone-number-input {
+            flex: 1;
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        .phone-number-input:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+        .phone-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+        }
+        .phone-dropdown.show {
+            display: block;
+        }
+        .phone-dropdown-item {
+            padding: 10px 12px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .phone-dropdown-item:hover {
+            background-color: #f8f9fa;
+        }
+        .phone-dropdown-item:last-child {
+            border-bottom: none;
+        }
+        .country-name {
+            flex: 1;
+        }
+        .country-prefix {
+            font-weight: bold;
+            color: #007bff;
+        }
+
+        @media (max-width: 600px) {
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
+
+        /* Estilos para checkbox de verificação humana */
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            font-weight: normal;
+            user-select: none;
+            margin-bottom: 0;
+        }
+
+        .checkbox-container input[type="checkbox"] {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+            height: 0;
+            width: 0;
+        }
+
+        .checkmark {
+            height: 20px;
+            width: 20px;
+            background-color: #eee;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            margin-right: 12px;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .checkbox-container:hover .checkmark {
+            background-color: #f8f9fa;
+            border-color: #007bff;
+        }
+
+        .checkbox-container input[type="checkbox"]:checked ~ .checkmark {
+            background-color: #007bff;
+            border-color: #007bff;
+        }
+
+        .checkmark:after {
+            content: "";
+            position: absolute;
+            display: none;
+        }
+
+        .checkbox-container input[type="checkbox"]:checked ~ .checkmark:after {
+            display: block;
+        }
+
+        .checkbox-container .checkmark:after {
+            left: 6px;
+            top: 2px;
+            width: 6px;
+            height: 10px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+
+        .checkbox-text {
+            color: #333;
+            font-size: 16px;
+            line-height: 1.4;
+        }
+
+        .checkbox-container input[type="checkbox"]:disabled ~ .checkmark {
+            background-color: #e9ecef;
+            border-color: #dee2e6;
+            cursor: not-allowed;
+        }
+
+        .checkbox-container input[type="checkbox"]:disabled ~ .checkbox-text {
+            color: #6c757d;
+        }
+
+        /* Estilos para container de checkboxes de serviços */
+        .checkboxes-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .checkboxes-container .checkbox-container {
+            margin-bottom: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Formulário de Registo</h1>
+
+        <div class="form-group">
+            <label for="nome">Nome *</label>
+            <input type="text" id="nome" placeholder="Digite seu nome completo">
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email *</label>
+            <input type="email" id="email" placeholder="seu.email@exemplo.com">
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="contacto">Contacto Telefónico *</label>
+                <div class="phone-input-container">
+                    <div class="phone-prefix-container">
+                        <input type="text" id="prefixo-pais" placeholder="+351" maxlength="6" class="phone-prefix-input">
+                        <div class="phone-dropdown" id="phone-dropdown">
+                            <div class="phone-dropdown-content" id="phone-dropdown-content"></div>
+                        </div>
+                    </div>
+                    <input type="tel" id="numero-telefone" placeholder="912345678" maxlength="9" class="phone-number-input">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="data_nascimento">Data de Nascimento *</label>
+                <input type="text" id="data_nascimento" placeholder="DD/MM/AAAA" maxlength="10">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="profissao">Profissão <span class="optional">(Opcional)</span></label>
+            <input type="text" id="profissao" placeholder="Digite sua profissão">
+        </div>
+
+        <div class="form-group">
+            <label>Serviço pretendido <span class="optional">(Opcional - pode selecionar múltiplos)</span></label>
+            <div class="checkboxes-container">
+                <label class="checkbox-container">
+                    <input type="checkbox" name="servico_pretendido" value="Candidatura a Fundos Comunitários">
+                    <span class="checkmark"></span>
+                    <span class="checkbox-text">Candidatura a Fundos Comunitários</span>
+                </label>
+                <label class="checkbox-container">
+                    <input type="checkbox" name="servico_pretendido" value="Certificação Energética">
+                    <span class="checkmark"></span>
+                    <span class="checkbox-text">Certificação Energética</span>
+                </label>
+                <label class="checkbox-container">
+                    <input type="checkbox" name="servico_pretendido" value="Projeto AVAC e AQS">
+                    <span class="checkmark"></span>
+                    <span class="checkbox-text">Projeto AVAC e AQS</span>
+                </label>
+                <label class="checkbox-container">
+                    <input type="checkbox" name="servico_pretendido" value="Projeto de Eletricidade">
+                    <span class="checkmark"></span>
+                    <span class="checkbox-text">Projeto de Eletricidade</span>
+                </label>
+                <label class="checkbox-container">
+                    <input type="checkbox" name="servico_pretendido" value="Projeto de Solar Fotovoltaico">
+                    <span class="checkmark"></span>
+                    <span class="checkbox-text">Projeto de Solar Fotovoltaico</span>
+                </label>
+                <label class="checkbox-container">
+                    <input type="checkbox" name="servico_pretendido" value="Projeto de Telecomunicações">
+                    <span class="checkmark"></span>
+                    <span class="checkbox-text">Projeto de Telecomunicações</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="projeto">Conte-nos sobre o seu projeto...</label>
+            <textarea id="projeto" placeholder="Descreva seu projeto, ideias, objetivos, etc."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label class="checkbox-container">
+                <input type="checkbox" id="human-verification" onchange="verificarFormulario()">
+                <span class="checkmark"></span>
+                <span class="checkbox-text">Não sou um robô - Confirmo que sou humano</span>
+            </label>
+        </div>
+
+        <button id="botao" onclick="clicarBotao()" disabled>Salvar Registo</button>
+        <div id="message" class="message"></div>
+    </div>
+
+    <script>
+        // Lista de países com seus prefixos telefónicos
+        const paisesPrefixos = [
+            // Europa
+            {codigo: "PT", nome: "Portugal", prefixo: "+351"},
+            {codigo: "ES", nome: "Espanha", prefixo: "+34"},
+            {codigo: "FR", nome: "França", prefixo: "+33"},
+            {codigo: "IT", nome: "Itália", prefixo: "+39"},
+            {codigo: "DE", nome: "Alemanha", prefixo: "+49"},
+            {codigo: "GB", nome: "Reino Unido", prefixo: "+44"},
+            {codigo: "IE", nome: "Irlanda", prefixo: "+353"},
+            {codigo: "NL", nome: "Países Baixos", prefixo: "+31"},
+            {codigo: "BE", nome: "Bélgica", prefixo: "+32"},
+            {codigo: "CH", nome: "Suíça", prefixo: "+41"},
+            {codigo: "AT", nome: "Áustria", prefixo: "+43"},
+            {codigo: "SE", nome: "Suécia", prefixo: "+46"},
+            {codigo: "NO", nome: "Noruega", prefixo: "+47"},
+            {codigo: "DK", nome: "Dinamarca", prefixo: "+45"},
+            {codigo: "FI", nome: "Finlândia", prefixo: "+358"},
+            {codigo: "PL", nome: "Polónia", prefixo: "+48"},
+            {codigo: "CZ", nome: "República Checa", prefixo: "+420"},
+            {codigo: "HU", nome: "Hungria", prefixo: "+36"},
+            {codigo: "RO", nome: "Roménia", prefixo: "+40"},
+            {codigo: "GR", nome: "Grécia", prefixo: "+30"},
+            {codigo: "TR", nome: "Turquia", prefixo: "+90"},
+            {codigo: "RU", nome: "Rússia", prefixo: "+7"},
+
+            // América do Norte
+            {codigo: "US", nome: "Estados Unidos", prefixo: "+1"},
+            {codigo: "CA", nome: "Canadá", prefixo: "+1"},
+            {codigo: "MX", nome: "México", prefixo: "+52"},
+
+            // América do Sul
+            {codigo: "BR", nome: "Brasil", prefixo: "+55"},
+            {codigo: "AR", nome: "Argentina", prefixo: "+54"},
+            {codigo: "CL", nome: "Chile", prefixo: "+56"},
+            {codigo: "CO", nome: "Colômbia", prefixo: "+57"},
+            {codigo: "PE", nome: "Peru", prefixo: "+51"},
+            {codigo: "VE", nome: "Venezuela", prefixo: "+58"},
+            {codigo: "UY", nome: "Uruguai", prefixo: "+598"},
+            {codigo: "PY", nome: "Paraguai", prefixo: "+595"},
+            {codigo: "BO", nome: "Bolívia", prefixo: "+591"},
+            {codigo: "EC", nome: "Equador", prefixo: "+593"},
+            {codigo: "GY", nome: "Guiana", prefixo: "+592"},
+            {codigo: "SR", nome: "Suriname", prefixo: "+597"},
+            {codigo: "GF", nome: "Guiana Francesa", prefixo: "+594"},
+
+            // América Central e Caribe
+            {codigo: "CR", nome: "Costa Rica", prefixo: "+506"},
+            {codigo: "PA", nome: "Panamá", prefixo: "+507"},
+            {codigo: "NI", nome: "Nicarágua", prefixo: "+505"},
+            {codigo: "HN", nome: "Honduras", prefixo: "+504"},
+            {codigo: "SV", nome: "El Salvador", prefixo: "+503"},
+            {codigo: "GT", nome: "Guatemala", prefixo: "+502"},
+            {codigo: "BZ", nome: "Belize", prefixo: "+501"},
+            {codigo: "CU", nome: "Cuba", prefixo: "+53"},
+            {codigo: "JM", nome: "Jamaica", prefixo: "+1"},
+            {codigo: "HT", nome: "Haiti", prefixo: "+509"},
+            {codigo: "DO", nome: "República Dominicana", prefixo: "+1"},
+            {codigo: "TT", nome: "Trinidad e Tobago", prefixo: "+1"},
+            {codigo: "BB", nome: "Barbados", prefixo: "+1"},
+            {codigo: "LC", nome: "Santa Lúcia", prefixo: "+1"},
+            {codigo: "GD", nome: "Granada", prefixo: "+1"},
+            {codigo: "VC", nome: "São Vicente e Granadinas", prefixo: "+1"},
+            {codigo: "AG", nome: "Antígua e Barbuda", prefixo: "+1"},
+            {codigo: "KN", nome: "São Cristóvão e Nevis", prefixo: "+1"},
+            {codigo: "DM", nome: "Dominica", prefixo: "+1"},
+
+            // África
+            {codigo: "ZA", nome: "África do Sul", prefixo: "+27"},
+            {codigo: "EG", nome: "Egito", prefixo: "+20"},
+            {codigo: "NG", nome: "Nigéria", prefixo: "+234"},
+            {codigo: "KE", nome: "Quénia", prefixo: "+254"},
+            {codigo: "MA", nome: "Marrocos", prefixo: "+212"},
+            {codigo: "TN", nome: "Tunísia", prefixo: "+216"},
+            {codigo: "GH", nome: "Gana", prefixo: "+233"},
+            {codigo: "SN", nome: "Senegal", prefixo: "+221"},
+            {codigo: "CI", nome: "Costa do Marfim", prefixo: "+225"},
+            {codigo: "CM", nome: "Camarões", prefixo: "+237"},
+            {codigo: "TZ", nome: "Tanzânia", prefixo: "+255"},
+            {codigo: "UG", nome: "Uganda", prefixo: "+256"},
+            {codigo: "RW", nome: "Ruanda", prefixo: "+250"},
+            {codigo: "ET", nome: "Etiópia", prefixo: "+251"},
+            {codigo: "MZ", nome: "Moçambique", prefixo: "+258"},
+            {codigo: "ZW", nome: "Zimbábue", prefixo: "+263"},
+            {codigo: "ZM", nome: "Zâmbia", prefixo: "+260"},
+            {codigo: "BW", nome: "Botsuana", prefixo: "+267"},
+            {codigo: "NA", nome: "Namíbia", prefixo: "+264"},
+            {codigo: "AO", nome: "Angola", prefixo: "+244"},
+            {codigo: "CV", nome: "Cabo Verde", prefixo: "+238"},
+            {codigo: "ST", nome: "São Tomé e Príncipe", prefixo: "+239"},
+            {codigo: "GQ", nome: "Guiné Equatorial", prefixo: "+240"},
+            {codigo: "GA", nome: "Gabão", prefixo: "+241"},
+            {codigo: "CG", nome: "Congo", prefixo: "+242"},
+            {codigo: "CD", nome: "República Democrática do Congo", prefixo: "+243"},
+            {codigo: "BI", nome: "Burundi", prefixo: "+257"},
+            {codigo: "DJ", nome: "Djibouti", prefixo: "+253"},
+            {codigo: "ER", nome: "Eritreia", prefixo: "+291"},
+            {codigo: "SO", nome: "Somália", prefixo: "+252"},
+            {codigo: "SD", nome: "Sudão", prefixo: "+249"},
+            {codigo: "SS", nome: "+Sudão do Sul", prefixo: "+211"},
+            {codigo: "LY", nome: "Líbia", prefixo: "+218"},
+            {codigo: "DZ", nome: "Argélia", prefixo: "+213"},
+            {codigo: "NE", nome: "Níger", prefixo: "+227"},
+            {codigo: "ML", nome: "Mali", prefixo: "+223"},
+            {codigo: "BF", nome: "Burkina Faso", prefixo: "+226"},
+            {codigo: "BJ", nome: "Benin", prefixo: "+229"},
+            {codigo: "TG", nome: "Togo", prefixo: "+228"},
+            {codigo: "GM", nome: "Gâmbia", prefixo: "+220"},
+            {codigo: "SL", nome: "Serra Leoa", prefixo: "+232"},
+            {codigo: "LR", nome: "Libéria", prefixo: "+231"},
+            {codigo: "GN", nome: "Guiné", prefixo: "+224"},
+            {codigo: "GW", nome: "Guiné-Bissau", prefixo: "+245"},
+            {codigo: "MR", nome: "Mauritânia", prefixo: "+222"},
+            {codigo: "EH", nome: "Saara Ocidental", prefixo: "+212"},
+
+            // Ásia
+            {codigo: "CN", nome: "China", prefixo: "+86"},
+            {codigo: "JP", nome: "Japão", prefixo: "+81"},
+            {codigo: "KR", nome: "Coreia do Sul", prefixo: "+82"},
+            {codigo: "IN", nome: "Índia", prefixo: "+91"},
+            {codigo: "TH", nome: "Tailândia", prefixo: "+66"},
+            {codigo: "VN", nome: "Vietname", prefixo: "+84"},
+            {codigo: "MY", nome: "Malásia", prefixo: "+60"},
+            {codigo: "SG", nome: "+Singapura", prefixo: "+65"},
+            {codigo: "PH", nome: "Filipinas", prefixo: "+63"},
+            {codigo: "ID", nome: "Indonésia", prefixo: "+62"},
+            {codigo: "HK", nome: "Hong Kong", prefixo: "+852"},
+            {codigo: "TW", nome: "Taiwan", prefixo: "+886"},
+            {codigo: "PK", nome: "Paquistão", prefixo: "+92"},
+            {codigo: "BD", nome: "Bangladesh", prefixo: "+880"},
+            {codigo: "LK", nome: "Sri Lanka", prefixo: "+94"},
+            {codigo: "NP", nome: "Nepal", prefixo: "+977"},
+            {codigo: "MM", nome: "Mianmar", prefixo: "+95"},
+            {codigo: "KH", nome: "Camboja", prefixo: "+855"},
+            {codigo: "LA", nome: "Laos", prefixo: "+856"},
+            {codigo: "MN", nome: "Mongólia", prefixo: "+976"},
+            {codigo: "KP", nome: "Coreia do Norte", prefixo: "+850"},
+            {codigo: "BT", nome: "Butão", prefixo: "+975"},
+            {codigo: "MV", nome: "Maldivas", prefixo: "+960"},
+            {codigo: "AF", nome: "Afeganistão", prefixo: "+93"},
+            {codigo: "TJ", nome: "Tajiquistão", prefixo: "+992"},
+            {codigo: "KG", nome: "Quirguistão", prefixo: "+996"},
+            {codigo: "UZ", nome: "Uzbequistão", prefixo: "+998"},
+            {codigo: "TM", nome: "Turquemenistão", prefixo: "+993"},
+            {codigo: "KZ", nome: "Cazaquistão", prefixo: "+7"},
+            {codigo: "AZ", nome: "Azerbaijão", prefixo: "+994"},
+            {codigo: "GE", nome: "Geórgia", prefixo: "+995"},
+            {codigo: "AM", nome: "Arménia", prefixo: "+374"},
+            {codigo: "BY", nome: "Bielorrússia", prefixo: "+375"},
+            {codigo: "UA", nome: "Ucrânia", prefixo: "+380"},
+            {codigo: "MD", nome: "Moldávia", prefixo: "+373"},
+            {codigo: "CY", nome: "Chipre", prefixo: "+357"},
+            {codigo: "LB", nome: "Líbano", prefixo: "+961"},
+            {codigo: "JO", nome: "Jordânia", prefixo: "+962"},
+            {codigo: "IL", nome: "Israel", prefixo: "+972"},
+            {codigo: "PS", nome: "Palestina", prefixo: "+970"},
+            {codigo: "SY", nome: "Síria", prefixo: "+963"},
+            {codigo: "IQ", nome: "+Iraque", prefixo: "+964"},
+            {codigo: "KW", nome: "Kuwait", prefixo: "+965"},
+            {codigo: "SA", nome: "Arábia Saudita", prefixo: "+966"},
+            {codigo: "BH", nome: "Bahrein", prefixo: "+973"},
+            {codigo: "QA", nome: "Catar", prefixo: "+974"},
+            {codigo: "AE", nome: "Emirados Árabes Unidos", prefixo: "+971"},
+            {codigo: "OM", nome: "Omã", prefixo: "+968"},
+            {codigo: "YE", nome: "Iémen", prefixo: "+967"},
+            {codigo: "IR", nome: "Irão", prefixo: "+98"},
+
+            // Oceânia
+            {codigo: "AU", nome: "Austrália", prefixo: "+61"},
+            {codigo: "NZ", nome: "Nova Zelândia", prefixo: "+64"},
+            {codigo: "FJ", nome: "Fiji", prefixo: "+679"},
+            {codigo: "PG", nome: "Papua-Nova Guiné", prefixo: "+675"},
+            {codigo: "SB", nome: "Ilhas Salomão", prefixo: "+677"},
+            {codigo: "VU", nome: "Vanuatu", prefixo: "+678"},
+            {codigo: "NC", nome: "Nova Caledónia", prefixo: "+687"},
+            {codigo: "PF", nome: "Polinésia Francesa", prefixo: "+689"},
+            {codigo: "CK", nome: "Ilhas Cook", prefixo: "+682"},
+            {codigo: "NU", nome: "Niue", prefixo: "+683"},
+            {codigo: "AS", nome: "Samoa Americana", prefixo: "+1"},
+            {codigo: "WS", nome: "Samoa", prefixo: "+685"},
+            {codigo: "TO", nome: "Tonga", prefixo: "+676"},
+            {codigo: "KI", nome: "Kiribati", prefixo: "+686"},
+            {codigo: "TV", nome: "Tuvalu", prefixo: "+688"},
+            {codigo: "MH", nome: "Ilhas Marshall", prefixo: "+692"},
+            {codigo: "FM", nome: "Estados Federados da Micronésia", prefixo: "+691"},
+            {codigo: "PW", nome: "Palau", prefixo: "+680"},
+            {codigo: "NR", nome: "Nauru", prefixo: "+674"},
+            {codigo: "MP", nome: "Ilhas Marianas do Norte", prefixo: "+1"}
+        ];
+
+        function mostrarMensagem(mensagem, tipo) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = mensagem;
+            messageDiv.className = `message ${tipo}`;
+            messageDiv.style.display = 'block';
+
+            // Esconder mensagem após 5 segundos
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        // Função para validar formato de data DD/MM/AAAA
+        function validarData(data) {
+            const regex = /^(\d{2})\/(\d{2})\/(\d{4})$/;
+            const match = data.match(regex);
+
+            if (!match) return false;
+
+            const dia = parseInt(match[1], 10);
+            const mes = parseInt(match[2], 10);
+            const ano = parseInt(match[3], 10);
+
+            // Verificar se é uma data válida
+            const dataObj = new Date(ano, mes - 1, dia);
+            return dataObj.getFullYear() === ano &&
+                   dataObj.getMonth() === mes - 1 &&
+                   dataObj.getDate() === dia;
+        }
+
+        // Função para formatar data automaticamente
+        function formatarData(input) {
+            let valor = input.value.replace(/\D/g, '');
+
+            if (valor.length >= 2) {
+                valor = valor.substring(0, 2) + '/' + valor.substring(2);
+            }
+            if (valor.length >= 5) {
+                valor = valor.substring(0, 5) + '/' + valor.substring(5, 9);
+            }
+
+            input.value = valor;
+        }
+
+        function clicarBotao() {
+            // Verificar se a verificação humana foi feita
+            const humanVerification = document.getElementById('human-verification').checked;
+            if (!humanVerification) {
+                mostrarMensagem('Por favor, confirme que você é humano marcando a caixa de verificação!', 'error');
+                document.getElementById('human-verification').focus();
+                return;
+            }
+
+            // Obter valores dos campos
+            const nome = document.getElementById('nome').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const prefixoPais = document.getElementById('prefixo-pais').value.trim();
+            const numeroTelefone = document.getElementById('numero-telefone').value.trim();
+            const contacto = prefixoPais + numeroTelefone; // Combinar prefixo + número
+            const dataNascimento = document.getElementById('data_nascimento').value.trim();
+            const profissao = document.getElementById('profissao').value.trim();
+
+            // Coletar serviços pretendidos selecionados
+            const servicosSelecionados = [];
+            const checkboxesServicos = document.querySelectorAll('input[name="servico_pretendido"]:checked');
+            checkboxesServicos.forEach(checkbox => {
+                servicosSelecionados.push(checkbox.value);
+            });
+
+            const projeto = document.getElementById('projeto').value.trim();
+            const botao = document.getElementById('botao');
+
+            // Validações
+            if (!nome) {
+                mostrarMensagem('Nome é obrigatório!', 'error');
+                document.getElementById('nome').focus();
+                return;
+            }
+
+            if (!email) {
+                mostrarMensagem('Email é obrigatório!', 'error');
+                document.getElementById('email').focus();
+                return;
+            }
+
+            // Validação básica de email
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                mostrarMensagem('Email inválido!', 'error');
+                document.getElementById('email').focus();
+                return;
+            }
+
+            if (!prefixoPais || !numeroTelefone) {
+                mostrarMensagem('Contacto telefónico é obrigatório!', 'error');
+                if (!prefixoPais) {
+                    document.getElementById('prefixo-pais').focus();
+                } else {
+                    document.getElementById('numero-telefone').focus();
+                }
+                return;
+            }
+
+            // Validar formato do prefixo
+            if (!/^\+\d{1,4}$/.test(prefixoPais)) {
+                mostrarMensagem('Prefixo do país deve estar no formato +XXX!', 'error');
+                document.getElementById('prefixo-pais').focus();
+                return;
+            }
+
+            // Validar que o número contém exatamente 9 números
+            if (!/^\d{9}$/.test(numeroTelefone)) {
+                mostrarMensagem('Número telefónico deve conter exatamente 9 números!', 'error');
+                document.getElementById('numero-telefone').focus();
+                return;
+            }
+
+            if (!dataNascimento) {
+                mostrarMensagem('Data de nascimento é obrigatória!', 'error');
+                document.getElementById('data_nascimento').focus();
+                return;
+            }
+
+            if (!validarData(dataNascimento)) {
+                mostrarMensagem('Data deve estar no formato DD/MM/AAAA!', 'error');
+                document.getElementById('data_nascimento').focus();
+                return;
+            }
+
+            // Desabilitar botão durante o envio
+            botao.disabled = true;
+            botao.textContent = 'Salvando...';
+
+            // Preparar dados para envio (incluindo o campo projeto)
+            const dadosParaEnviar = {
+                nome: nome,
+                email: email,
+                prefixo_pais: prefixoPais,
+                numero_telefone: numeroTelefone,
+                profissao: profissao,
+                servico_pretendido: servicosSelecionados,
+                data_nascimento: dataNascimento,
+                projeto: projeto
+            };
+
+            // Enviar dados via AJAX
+            fetch('http://localhost:5000/api/salvar', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(dadosParaEnviar)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    mostrarMensagem(data.message, 'success');
+                    // Limpar apenas os campos obrigatórios
+                    document.getElementById('nome').value = '';
+                    document.getElementById('email').value = '';
+                    document.getElementById('prefixo-pais').value = '+351'; // Reset para Portugal
+                    document.getElementById('numero-telefone').value = '';
+                    document.getElementById('data_nascimento').value = '';
+                    document.getElementById('profissao').value = '';
+                    // Limpar checkboxes de serviços pretendidos
+                    const checkboxesServicos = document.querySelectorAll('input[name="servico_pretendido"]');
+                    checkboxesServicos.forEach(checkbox => {
+                        checkbox.checked = false;
+                    });
+                    // Manter o conteúdo do campo projeto após o salvamento
+                } else {
+                    mostrarMensagem(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Erro:', error);
+                mostrarMensagem('Erro ao conectar com o servidor!', 'error');
+            })
+            .finally(() => {
+                // Reabilitar botão
+                botao.disabled = false;
+                botao.textContent = 'Salvar Registo';
+            });
+        }
+
+        // Funções para gerenciar dropdown de países
+        function mostrarDropdown() {
+            const dropdown = document.getElementById('phone-dropdown');
+            dropdown.classList.add('show');
+            filtrarPaises('');
+        }
+
+        function esconderDropdown() {
+            const dropdown = document.getElementById('phone-dropdown');
+            setTimeout(() => {
+                dropdown.classList.remove('show');
+            }, 150); // Pequeno delay para permitir cliques nos itens
+        }
+
+        function filtrarPaises(termo) {
+            const dropdownContent = document.getElementById('phone-dropdown-content');
+            const termoLower = termo.toLowerCase();
+
+            // Se o termo estiver vazio, mostrar todos os países
+            let paisesFiltrados;
+            if (!termo.trim()) {
+                paisesFiltrados = paisesPrefixos.slice(0, 10); // Mostrar primeiros 10 países
+            } else {
+                // Filtrar países baseado no termo (prefixo, nome ou código)
+                paisesFiltrados = paisesPrefixos.filter(pais =>
+                    pais.prefixo.toLowerCase().includes(termoLower) ||
+                    pais.nome.toLowerCase().includes(termoLower) ||
+                    pais.codigo.toLowerCase().includes(termoLower)
+                ).slice(0, 10); // Limitar a 10 resultados para performance
+            }
+
+            // Renderizar itens do dropdown
+            dropdownContent.innerHTML = paisesFiltrados.map(pais => `
+                <div class="phone-dropdown-item" onclick="selecionarPais('${pais.prefixo}')">
+                    <span class="country-name">${pais.nome}</span>
+                    <span class="country-prefix">${pais.prefixo}</span>
+                </div>
+            `).join('');
+
+            // Se não houver resultados, mostrar mensagem
+            if (paisesFiltrados.length === 0) {
+                dropdownContent.innerHTML = '<div class="phone-dropdown-item">Nenhum país encontrado</div>';
+            }
+        }
+
+        function selecionarPais(prefixo) {
+            // Mostrar apenas o prefixo na caixa de texto
+            document.getElementById('prefixo-pais').value = prefixo;
+            esconderDropdown();
+            verificarFormulario();
+            document.getElementById('numero-telefone').focus();
+        }
+
+        // Função para verificar se o formulário está válido para envio
+        function verificarFormulario() {
+            const nome = document.getElementById('nome').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const prefixoPais = document.getElementById('prefixo-pais').value.trim();
+            const numeroTelefone = document.getElementById('numero-telefone').value.trim();
+            const dataNascimento = document.getElementById('data_nascimento').value.trim();
+            const humanVerification = document.getElementById('human-verification').checked;
+            const botao = document.getElementById('botao');
+
+            // Validação básica dos campos obrigatórios
+            const nomeValido = nome.length > 0;
+            const emailValido = email.length > 0 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+            const prefixoValido = prefixoPais.length > 0 && /^\+\d{1,4}$/.test(prefixoPais);
+            const numeroValido = numeroTelefone.length === 9 && /^\d{9}$/.test(numeroTelefone);
+            const contactoValido = prefixoValido && numeroValido;
+            const dataValida = dataNascimento.length > 0 && validarData(dataNascimento);
+
+            // Habilitar/desabilitar botão baseado nas validações (incluindo verificação humana)
+            botao.disabled = !(nomeValido && emailValido && contactoValido && dataValida && humanVerification);
+        }
+
+        // Eventos para formatação automática
+        document.getElementById('data_nascimento').addEventListener('input', function(e) {
+            formatarData(e.target);
+            verificarFormulario();
+        });
+
+        // Eventos para verificar formulário em tempo real
+        document.getElementById('nome').addEventListener('input', verificarFormulario);
+        document.getElementById('email').addEventListener('input', verificarFormulario);
+        document.getElementById('prefixo-pais').addEventListener('input', verificarFormulario);
+        document.getElementById('numero-telefone').addEventListener('input', verificarFormulario);
+        document.getElementById('human-verification').addEventListener('change', verificarFormulario);
+
+        // Inicializar verificação do formulário
+        verificarFormulario();
+
+        // Eventos para o campo de prefixo de telefone
+        const prefixoInput = document.getElementById('prefixo-pais');
+        prefixoInput.addEventListener('focus', mostrarDropdown);
+        prefixoInput.addEventListener('input', function(e) {
+            filtrarPaises(e.target.value);
+            verificarFormulario();
+        });
+        prefixoInput.addEventListener('blur', esconderDropdown);
+
+        // Inicializar campo de prefixo com Portugal
+        prefixoInput.value = '+351';
+
+        // Permitir envio com Enter nos campos principais
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                // Se estiver no textarea, não fazer nada (permitir quebra de linha)
+                if (e.target.tagName === 'TEXTAREA') {
+                    return;
+                }
+                // Se estiver em qualquer input, enviar formulário
+                clicarBotao();
+            }
+        });
+    </script>
+</body>
+</html>
